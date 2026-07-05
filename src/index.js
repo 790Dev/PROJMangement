@@ -20,11 +20,12 @@ app.use(cors({
     allowedHeaders: ['Authorization','Content-Type'],
 }))
 
-app.get('/' , (req,res)=>{
-    console.log("Hello world");
-    res.send("Server is running")
-    
-})
+
+//import All the Routes
+import healthCheckRouter from "./routes/healthCheck.routes.js"
+
+
+app.use("/api/v1/healthCheck", healthCheckRouter)
 
 connectDB().then(()=>{
 
