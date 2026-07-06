@@ -81,4 +81,55 @@ const registerUser = asyncHandler(async(req,res)=>{
 })
 
 
-export {registerUser};
+const login = asyncHandler(async(req,res)=>{
+
+    const {email,password} = req.body
+
+    if(!email){
+        throw new ApiError(400, "Username or email is required")
+    }
+
+    const user = await User.findOne({email})
+
+    if(!user){
+        throw new ApiError(400,"User doesnot exist")
+    }
+
+    if (!user.isPasswordCorrect(password)) {
+      throw new ApiError(400, "User doesnot exist");
+    }
+
+
+    const {accessToken,refreshToken} = await generateAccessandRefreshToken(user._id);
+
+    const loggedInUser = await User.findById(user._id).select(
+      "-password -refreshToken -emailVerificationToken -emailVerificationExpiry",
+    );
+
+    const options = {
+        httpOnly : true,
+        secure: true,    
+    }
+
+    return res
+    .status(200)
+    .cookie("accessToken" , accessToken,options)
+    .cookie("refreshToken" , refreshToken, options)  
+    .json(
+        new ApiResponse(
+            200,
+            {
+                user: loggedInUser,
+                accessToken,
+                refreshToken,
+            },
+            "User logged in Successfully"
+        )
+    )
+
+
+
+})
+
+
+export {registerUser, login};

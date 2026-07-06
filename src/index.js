@@ -2,6 +2,7 @@ import dotenv from 'dotenv'
 import express from 'express'
 import cors from 'cors'
 import connectDB from './db/index.js'
+import cookieParser from 'cookie-parser'
 
 const app = express()
 
@@ -19,6 +20,8 @@ app.use(cors({
     methods: ["GET","POST","PUT","PATCH","DELETE","OPTIONS"],
     allowedHeaders: ['Authorization','Content-Type'],
 }))
+
+app.use(cookieParser());
 
 
 //import All the Routes
