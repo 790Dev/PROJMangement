@@ -4,7 +4,7 @@ class ApiResponse{
         this.statusCode = statusCode;
         this.data = data
         this.message = message
-        this.message = statusCode < 400
+        this.success = statusCode < 400
     }
     
 
