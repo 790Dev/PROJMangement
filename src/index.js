@@ -4,6 +4,7 @@ import cors from 'cors'
 import connectDB from './db/index.js'
 import cookieParser from 'cookie-parser'
 
+
 const app = express()
 
 dotenv.config();

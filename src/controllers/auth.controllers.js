@@ -3,6 +3,7 @@ import {ApiResponse} from "../utils/api-response.js"
 import {asyncHandler} from "../utils/async-handler.js"
 import {ApiError} from "../utils/api-error.js"
 
+
 import { emailVerificationMailgenContent, sendEmail } from "../utils/mail.js"
 
 
@@ -95,8 +96,10 @@ const login = asyncHandler(async(req,res)=>{
         throw new ApiError(400,"User doesnot exist")
     }
 
-    if (!user.isPasswordCorrect(password)) {
-      throw new ApiError(400, "User doesnot exist");
+    const isPasswordValid = await user.isPasswordCorrect(password);
+
+    if (!isPasswordValid) {
+      throw new ApiError(401, "Invalid Credentials");
     }
 
 
@@ -108,7 +111,7 @@ const login = asyncHandler(async(req,res)=>{
 
     const options = {
         httpOnly : true,
-        secure: true,    
+        secure: false,    
     }
 
     return res
@@ -131,5 +134,29 @@ const login = asyncHandler(async(req,res)=>{
 
 })
 
+const logoutUser = asyncHandler(async(req,res)=>{
 
-export {registerUser, login};
+    await User.findByIdAndUpdate(
+        req.user._id,
+        {
+            $set:{
+                refreshToken: ""
+            },        
+        },{
+            new: true
+        }
+    )
+
+    const options = {
+        httpOnly: true,
+        secure: false,
+    }
+    return res.status(200) 
+    .clearCookie("accessToken",options)  
+    .clearCookie("refreshToken",options)  
+    .json(new ApiResponse(200,{},"User Logged Out"))  
+
+})
+
+
+export {registerUser, login,logoutUser};
